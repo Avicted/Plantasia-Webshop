@@ -1,0 +1,32 @@
+########### User Registration ###########
+
+POST http://localhost:8000/api/auth/register/
+Content-Type: application/json
+{
+  "username": "aa",
+  "email": "test@wt.com",
+  "password1": "aa",
+  "password2": "aa"
+}
+
+
+########### My Basic authorization ###########
+# GET http://localhost:8000/api/auth/my-basic-auth/
+# Authorization: Basic aa aa
+
+
+###### My JWT Token authoriztion ########
+### Get token
+
+POST http://localhost:8000/api/auth/get-jwt-token/
+Content-Type: application/json
+
+{
+  "username": "aa",
+  "password": "aa"
+}
+
+### Access
+
+GET http://localhost:8000/api/auth/jwt-token-auth/
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNjM4NTAwMDIwLCJpYXQiOjE2Mzg0ODIwMjAsImp0aSI6IjdjMThlZDE0OGZiYzRjN2Y4MDIyMjZhMTE3YjNmYTc4IiwidXNlcl9pZCI6Mn0.e8OrEi21_9qSp2W2ViX1wqmwmsLTQitzefCsLl9CTqc
