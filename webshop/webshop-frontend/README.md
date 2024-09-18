@@ -29,6 +29,5 @@ Or maby you want to bring some fresh CO2 eating friends into your home :)
 -   tailwind            # utility css classes as Lego™ bricks used to build the UI
 ```
 
-## Notes
-
-This is the typical frontend setup that I have used on many projects at work at Wapice Ltd in Vasa with great success. There exists many ways to build a good frontend app, this is just one way.
+### Notes
+This was done with an older version of React, now there exists Redux Toolkit which is a more opinionated way of using Redux. I would recommend using that instead of the vanilla Redux setup that is used in this project. That way you wont have to write as much boilerplate code, like Action creators etc...

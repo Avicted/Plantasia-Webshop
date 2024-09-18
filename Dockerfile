@@ -1,57 +1,45 @@
-# Django + React app - Created by Victor Anderssén
-# victor.anderssen@abo.fi
+# Frontend build stage
+FROM node:14 AS frontend
 
-# Use Arch Linux as the base image
-# To protect ourselves from breaking changes in the Arch Linux base image, we use a specific version !!!
-FROM archlinux:base-devel-20240825.0.257728
-
-# Set the working directory inside the container
-WORKDIR /app
-
-# Update and install Python, Node.js, PostgreSQL, and other dependencies such as image libraries for Django
-RUN pacman -Syu --noconfirm && \
-    pacman -S --noconfirm python python-pip python-virtualenv postgresql npm \
-    libjpeg-turbo libpng libtiff openjpeg2 libimagequant libwebp libxcb  && \
-    rm -rf /var/cache/pacman/pkg/* /var/lib/pacman/sync/*
-
-# Create a virtual environment for Python
-RUN python -m venv /app/plantasia-env
-
-# Upgrade pip and install Python dependencies
-COPY requirements.txt /app/
-RUN /app/plantasia-env/bin/pip install --upgrade pip && \
-    /app/plantasia-env/bin/pip install setuptools && \
-    /app/plantasia-env/bin/pip install -r /app/requirements.txt
-
-# Install Node.js using nvm, for legacy reasons in the React app, which requires Node.js 16
-ENV NVM_DIR /root/.nvm
-RUN mkdir -p $NVM_DIR && \
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.4/install.sh | bash && \
-    /bin/bash -c "source $NVM_DIR/nvm.sh && nvm install 16 && nvm use 16"
-
-# Set Node.js and npm environment variables
-ENV NODE_PATH $NVM_DIR/versions/node/$(node -v)/lib/node_modules
-ENV PATH $NVM_DIR/versions/node/$(node -v)/bin:$PATH
-
-# Build the React app
+# Set the working directory for the frontend
 WORKDIR /app/webshop/webshop-frontend
 
-COPY webshop/webshop-frontend/package*.json ./
-RUN /bin/bash -c "source $NVM_DIR/nvm.sh && npm install"
+# Copy the frontend package files
+COPY ./webshop/webshop-frontend/package*.json ./
 
-COPY webshop/webshop-frontend /app/webshop/webshop-frontend
-RUN /bin/bash -c "source $NVM_DIR/nvm.sh && npm run build"
+# Install frontend dependencies
+RUN npm install
 
-# Copy the rest of the application code
+# Build the frontend
+COPY ./webshop/webshop-frontend .
+RUN npm run build
+
+
+# Base stage for the Django application
+FROM python:3.9 AS backend
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
+
+# Set the working directory for the backend
 WORKDIR /app
-COPY webshop /app/webshop
 
-# Expose ports for Django and React
+# Copy the requirements file first to leverage Docker's cache
+COPY requirements.txt .
+
+# Install dependencies
+RUN python -m ensurepip --upgrade && \
+    python -m pip install --no-cache-dir -r requirements.txt
+
+# Copy the Django application code
+COPY ./webshop /app/webshop
+
+# Ensure Django is available before running migrations
+RUN python -c "import django" || (echo "Django not found" && exit 1)
+
+# Copy the built frontend files into the Django app
+COPY --from=frontend /app/webshop/webshop-frontend/build /app/webshop/webshop-frontend/build
+
+# Expose the port the app runs on
 EXPOSE 8000
-
-# Run database migrations and collect static files
-RUN /app/plantasia-env/bin/python /app/webshop/manage.py migrate && \
-    /app/plantasia-env/bin/python /app/webshop/manage.py collectstatic --noinput
-
-# Start the Django server that serves the React app statically
-CMD ["/bin/sh", "-c", "/app/plantasia-env/bin/python /app/webshop/manage.py runserver --pythonpath=webshop --settings=webshop.settings 0.0.0.0:8000"]

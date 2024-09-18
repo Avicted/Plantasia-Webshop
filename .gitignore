@@ -11,6 +11,9 @@ emails/.log
 # testing
 coverage
 
+# DB
+*.sqlite3
+
 # production
 build
 uploads/

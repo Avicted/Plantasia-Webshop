@@ -12,7 +12,16 @@ Email:  victor.anderssen@abo.fi
 docker compose up
 ```
 
-Navigate to [http://localhost:8000](http://localhost:8000) in your browser.
+Navigate to [http://localhost:8000](http://localhost:8000) in your browser. Navigate to the shop.
+
+Login with the following credentials:
+
+```text
+Username: testuser1
+Password: pass1
+```
+
+---
 
 ## DEPRECATED MANUAL SETUP
 ####  (Broken due to Node.js version mismatch)
