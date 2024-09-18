@@ -8,7 +8,7 @@ Email:  victor.anderssen@abo.fi
 ## How to run the application stack
 
 ```bash
-# This will start the frontend and backend in a single container based on Arch Linux
+# This will start the frontend and backend in a single container
 docker compose up
 ```
 
