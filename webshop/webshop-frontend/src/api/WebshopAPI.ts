@@ -356,9 +356,14 @@ export class WebshopAPI {
             if (process.env.REACT_APP_USE_LIVE_DATA_API === 'true') {
                 let URI: string = `${process.env.REACT_APP_API_BASE_URL}/shop-items/`
 
+		console.log('nextPage:', nextPage)
+		console.log(process.env.REACT_APP_API_BASE_URL)
+
                 if (nextPage) {
                     URI = nextPage
                 }
+
+		console.log('URI', URI)
 
                 const res: Response = await fetch(URI, {
                     headers: customHeaders(),
